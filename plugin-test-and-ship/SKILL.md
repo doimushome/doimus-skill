@@ -265,13 +265,16 @@ matters.
 
 ## Versioning
 
-- Start at `1.0.0`.
-- The hub tracks your git `HEAD` and can update/roll back a plugin by commit. A push
-  to your default branch **is** a release — there is no separate publish step for the
-  registry.
-- Bump the version for a behaviour change users would notice. A breaking change
-  (removed capability/device, changed config shape) means installed hubs may need a
-  re-configure, so say so in the README.
+- Start at `1.0.0`; `version` must be valid semver (CI checks it).
+- There are no tags or GitHub Releases to cut. The hub tracks your git `HEAD` and
+  updates/rolls back a plugin by commit: a push to your default branch **is** a
+  release, and the hub detects an available update by comparing the installed commit
+  with the repository's remote `HEAD` (`GET /api/v1/plugins/updates`), not by version
+  strings. Do not add a version field to `plugins.json` — the repo is the source of
+  truth.
+- Bump the version for a behaviour change users would notice so the version shown in
+  the app stays honest. A breaking change (removed capability/device, changed config
+  shape) means installed hubs may need a re-configure, so say so in the README.
 - The hub hashes `package.json` and your `main` file for integrity — a hand-edit on a
   running hub can block the next start; reinstall or restart cleanly.
 
