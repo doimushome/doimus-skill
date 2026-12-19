@@ -1,0 +1,33 @@
+{
+  "schema": {
+    "type": "object",
+    "properties": {
+      "ip": {
+        "type": "string",
+        "title": "IP Address",
+        "placeholder": "192.168.1.50",
+        "description": "The device's address on your network."
+      },
+      "name": {
+        "type": "string",
+        "title": "Device name",
+        "default": "Foo Switch"
+      },
+      "token": {
+        "type": "string",
+        "title": "Local API token",
+        "format": "password",
+        "description": "From the Foo app: Settings → API. Stored encrypted and redacted from every API response.",
+        "helpUrl": "https://example.com/foo/api-token"
+      },
+      "poll_seconds": {
+        "type": "integer",
+        "title": "Poll interval (seconds)",
+        "default": 10,
+        "minimum": 2,
+        "maximum": 300,
+        "advanced": true
+      }
+    }
+  }
+}

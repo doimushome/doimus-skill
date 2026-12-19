@@ -1,0 +1,14 @@
+{
+  "name": "doimus-foo",
+  "version": "1.0.0",
+  "description": "Doimus plugin for Foo devices",
+  "license": "MIT",
+  "main": "index.js",
+  "doimus": {
+    "type": "native",
+    "test_action": "testConfig"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}
