@@ -209,20 +209,21 @@ TTS/STT API**. Use Node builtins.
 | `onDeviceSnapshot((devices) => {})` | Receive the full device graph, delivered once after an accepted `subscribeDeviceEvents()`. Returns a disposer. |
 | `subscribeDeviceEvents()` | Opt in to cross-device events + the snapshot. Requires `devices:read`. Call in `start()`. |
 | `setDeviceValue(deviceId, key, value)` | Command a **foreign** device. Requires `devices:write`. The hub mirrors the value, rate-limits foreign writes, and forwards the actuation to the owning plugin. Fire-and-forget; confirm via `onDeviceEvent`. |
-| `getConfig()` | The current config object. |
-| `getOAuthToken()` | `{ access_token, refresh_token, token_type, expires_at }` or `null`. Not permission-gated. |
+| `getConfig()` | The current config object (includes injected `hub_id`, hub coordinates and `hub_timezone` when set). |
+| `getOAuthToken(providerKey?)` | `{ access_token, refresh_token, token_type, expires_at }` or `null` for that provider (omit for a legacy / sole provider). Not permission-gated. |
+| `requestBackup({ mode, passphrase })` | Ask the hub to build a hub archive into `DOIMUS_DATA`; resolves `{ path, filename, size, created_at, mode }`. Strictly requires the `backup` permission. Stream the file to its destination and delete it. |
 | `sendMjpegFrame(deviceId, cameraId, jpegBuffer)` | Push a raw JPEG frame. Requires `camera`. ≤ 512 KB, Buffer only. |
 | `updateDeviceImage(deviceId, key, imageBuffer, mime)` | Push a static/JPEG image. Requires `camera`. ≤ 512 KB, Buffer only. |
 | `sendWebrtcSignaling(deviceId, data)` | Send WebRTC signalling to the app. Requires `camera`. |
 | `reportWarning(code, message)` | Structured health warning surfaced in the app. `code` is a stable id, `message` is user-facing. |
 | `log(level, message)` | Log. Also callable as `api.log.info(...)`, `.warn`, `.error`, `.debug`, `.log`. |
 
-**`config.hub_id`** is injected into your config by the hub on every start (a
-stable hub identifier). It is not persisted and not in `config.schema.json` — read
-it as a normal field.
+**`config.hub_id`** (and `hub_latitude` / `hub_longitude` / `hub_timezone` when the
+hub has them) is injected into your config by the hub on every start. It is not
+persisted and not in `config.schema.json` — read it as a normal field.
 
 **`api` is a fixed object — do not attach your own properties to it.** It is exactly
-the 15 members above and nothing is persisted for you. If you need per-run state,
+the members above and nothing is persisted for you. If you need per-run state,
 keep it in module-scope variables (as the lifecycle examples do). A plugin that
 piggybacks on `api` (e.g. `api._myCache = …`) is relying on the object being a plain
 mutable JS object and will break if the runtime freezes it.
@@ -333,6 +334,14 @@ const token = oauth?.access_token || config.accessToken; // manual fallback
 
 Read the token on **every** request so a hub-side refresh is picked up; treat a 401
 as "the hub will refresh shortly". `doimus-bold` is the reference implementation.
+
+For a plugin that connects several providers, make `doimus.oauth` a map keyed by
+provider name (`{ "google": {...}, "dropbox": {...} }`), add one `oauth_url` schema
+field per provider with `"provider": "<key>"` and `showWhen`, and read the right
+token with `api.getOAuthToken("google")` / `api.getOAuthToken("dropbox")`. Provider
+blocks support `auth_params` (extra authorize query parameters, e.g. `access_type:
+"offline"`) and `"pkce": true` for PKCE S256. The hub stores and refreshes each
+provider separately.
 
 ## Device Types
 

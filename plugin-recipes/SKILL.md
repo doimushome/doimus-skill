@@ -151,7 +151,9 @@ The `doimus.oauth` provider block and the token read are in `create-plugin` →
 [OAuth through the hub](../create-plugin/SKILL.md#oauth-through-the-hub).
 
 Add an `"authenticate"` field of `"type": "oauth_url"` to `config.schema.json` — the
-app renders it as an Authenticate button.
+app renders it as an Authenticate button. A plugin with several providers declares
+`doimus.oauth` as a map keyed by provider and sets `"provider": "<key>"` on each
+`oauth_url` field; read its token with `api.getOAuthToken("<key>")`.
 
 **Traps**
 
