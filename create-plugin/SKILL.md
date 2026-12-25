@@ -36,11 +36,6 @@ The runtime internals (protocol, sandbox, lifecycle) are specified in the hub's
 [`PLUGIN.md`](https://github.com/doimushome/doimus-core/blob/main/PLUGIN.md) — use
 this skill for authoring and that file for runtime internals.
 
-## Project Structure
-
-The ten files a plugin repo needs, and what each one is for, are listed in
-[`templates/README.md`](./templates/README.md).
-
 ## package.json
 
 ```json
@@ -1153,17 +1148,14 @@ function saveCache(data) {
 ## Logging
 
 ```javascript
-function createLogger(api, prefix) {
-  return (level, msg) => api.log(level, `[${prefix}] ${msg}`);
-}
+const log = (level, msg) => api.log(level, `[Foo] ${msg}`);  // the scaffold's one-liner
 
-const log = createLogger(api, "MyPlugin");
 log("info", "Connected");
 log("warn", `Retry ${n}/${max}`);
 log("error", `Command failed: ${err.message}`);
 ```
 
-- Always use the wrapper — a bare `api.log()` loses the namespace.
+- Always log through the prefixed one-liner above — a bare `api.log()` loses the namespace.
 - Levels: `"info"`, `"warn"`, `"error"`, `"debug"`.
 - Template literals, not printf-style `%s`/`%d`.
 - A benign condition logged at `error` on every shutdown is a defect — keep the
@@ -1216,14 +1208,7 @@ An `uncaughtException` exits the process (the hub restarts it with backoff); an
 
 ## Unit Testing
 
-Keep hardware I/O out of unit tests: mock the `api` object, inject a fake transport,
-and test config parsing, state mapping and command mapping. Use the built-in runner
-(`node --test`) — no framework dependency:
-
-```javascript
-const test = require("node:test");
-const assert = require("node:assert");
-```
-
-The scaffold ships a working suite; `plugin-test-and-ship` covers the mocked-api
-pattern, the CI workflow and the registry submission.
+Mock the `api` object and inject a fake transport, and run it with the built-in
+runner (`node --test`) — no framework dependency. The scaffold ships a working
+suite; `plugin-test-and-ship` covers the mocked-api pattern, what to cover, the CI
+workflow and the registry submission.

@@ -582,7 +582,7 @@ directly, which is fine — the rule is "not global `fetch`", not "must use this
 
 ### Everything else
 
-`createLogger`, `retryWithBackoff`, the guarded/epoch poller, `makeDeviceId` and the
+`retryWithBackoff`, the guarded/epoch poller, `makeDeviceId` and the
 `Intl` formatter cache all live in `create-plugin` — reuse those rather than
 reinventing them.
 

@@ -16,7 +16,7 @@ The Doimus runtime targets native plugins only.
 
 ### Where to start
 
-New plugin → `create-plugin`, copy `create-plugin/templates/native-plugin`, then pick your transport in `plugin-recipes`. Before publishing, run through `plugin-test-and-ship`. When something misbehaves, `plugin-troubleshooting`.
+New plugin → `create-plugin`, copy `create-plugin/templates/native-plugin` ([rename steps and file purposes](./create-plugin/templates/README.md)), then pick your transport in `plugin-recipes`. Before publishing, run through `plugin-test-and-ship`. When something misbehaves, `plugin-troubleshooting`.
 
 Building an intelligence service — a plugin that coordinates other plugins' devices, like adaptive lighting? Read the [intelligence guide](https://github.com/doimushome/doimus-core/blob/main/docs/intelligence.md) first. It is still a native plugin; no new skill or process type.
 
@@ -41,15 +41,6 @@ Or reference from `opencode.json`:
   }
 }
 ```
-
-### Using the scaffold
-
-```bash
-cp -r <path-to>/doimus-skill/create-plugin/templates/native-plugin ../doimus-mydevice
-cd ../doimus-mydevice && npm test
-```
-
-See [`create-plugin/templates/README.md`](./create-plugin/templates/README.md) for rename steps and file purposes.
 
 ## Contributing
 

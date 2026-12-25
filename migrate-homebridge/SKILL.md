@@ -7,15 +7,15 @@ tags: [doimus, homebridge, migration, conversion, hap]
 
 # Migrate Homebridge → Doimus
 
-> Migration-only skill: Doimus runtime supports native plugins only. This skill exists to help move legacy Homebridge plugins to native Doimus.
-
 Convert Homebridge plugins to the native Doimus format — drop the 1800-line HAP shim and all homebridge/hap-nodejs dependencies. Result: ~15-30 MB memory, ~30-80 ms startup, hardware-client deps only.
 
 The target layout is the `create-plugin` scaffold — copy
 [`create-plugin/templates`](../create-plugin/templates/README.md) and
 replace its transport with the hardware code you preserved below. For the hub
 contract, transports and pitfalls, see the companion skills: `plugin-recipes`,
-`plugin-test-and-ship`, `plugin-troubleshooting`.
+`plugin-test-and-ship`, `plugin-troubleshooting`. This skill exists only to move
+legacy Homebridge plugins to native Doimus — the runtime supports native plugins
+only.
 
 ## Before/After Comparison
 
@@ -177,45 +177,16 @@ Extract from Homebridge plugin's `config.schema.json` if it exists, or build fro
 
 ### Step 7 — Carry the upstream's licence across
 
-**A port does not get a fresh licence.** The upstream's terms travel with its code, and
-Step 3 preserves "everything that talks to the device" — which is where the upstream's
-implementation lives.
+**A port does not get a fresh licence.** Step 3 preserves "everything that talks to the
+device", which is where the upstream's implementation lives, so the upstream's terms
+travel with it: read its `LICENSE` (or `package.json` `license`), set the plugin's
+`LICENSE` and `package.json` `license` to that licence, write the `NOTICE`, and put the
+SPDX header on every ported file — after any `"use strict"` directive, or the directive
+stops applying. A `Based on X (MIT)` line in a README is not attribution.
 
-1. **Read the upstream's licence.** `LICENSE` in its repo, or its `package.json` `license`
-   field if it ships none. Record the exact SPDX id, the copyright line, and the URL.
-2. **Set the plugin's licence to the upstream's**, and put the same value in
-   `package.json`'s `license` field:
-   - upstream **MIT / ISC / BSD** → the plugin ships **MIT**, with a `NOTICE` carrying the
-     upstream's copyright notice and its licence text.
-   - upstream **Apache-2.0** → the plugin ships **Apache-2.0** — you cannot relicense
-     Apache-2.0 code to MIT, and Apache-2.0 §4 obliges you to ship the licence, the
-     upstream's `NOTICE` attribution, and a notice on every file you changed.
-   - upstream **GPL / AGPL** → **stop.** You cannot ship GPL code inside an MIT plugin.
-     Reimplement the derived surface independently — the device model identifiers and
-     protocol constants are facts and interfaces, not copyrightable expression — and
-     record that no upstream code is included. If you cannot, the plugin ships under the
-     GPL, and that is a decision for the maintainer, not for you.
-3. **Write the `NOTICE`**: the upstream's name, licence, copyright line, URL, the files
-   carried across, and a statement of changes.
-4. **Put a header on every ported file** — after any `"use strict"` directive, or the
-   directive stops applying:
-
-   ```javascript
-   // SPDX-License-Identifier: Apache-2.0
-   //
-   // Ported from homebridge-foo (Apache-2.0) — https://github.com/someone/homebridge-foo
-   // Copyright (c) 2020 Someone
-   // Modified for Doimus: the accessory layer was replaced by the Doimus native plugin API.
-   //
-   // Full attribution and the upstream licence text: see NOTICE.
-   ```
-
-5. **Fix the README's credit line.** "Based on X (MIT)" is an assertion you have to back
-   up — name the upstream's *actual* licence, and say "ported from" only if you really
-   ported it.
-
-A `Based on` line in a README is not attribution that discharges the upstream's terms.
-The rules are in `plugin-test-and-ship` → [Licensing](../plugin-test-and-ship/SKILL.md#licensing).
+The rule per upstream licence — MIT/ISC/BSD, Apache-2.0, GPL/AGPL, or none — and the
+exact `NOTICE` and per-file-header wording are in `plugin-test-and-ship` →
+[Licensing](../plugin-test-and-ship/SKILL.md#licensing).
 
 ## Edge Cases
 
